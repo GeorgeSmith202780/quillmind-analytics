@@ -1,0 +1,85 @@
+models:
+  - name: stg_crm__customers
+    description: Customers with clean text and standard codes. One row per customer.
+    columns:
+      - name: customer_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: country_code
+        description: ISO country code in upper case.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('country_regions')
+                field: country_code
+      - name: segment
+        description: Company size group.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['startup', 'mid_market', 'enterprise']
+
+  - name: stg_billing__subscriptions
+    description: Subscription periods with amounts in US dollars. One row per period.
+    columns:
+      - name: subscription_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Customer that owns the subscription.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_crm__customers')
+                field: customer_id
+      - name: plan_code
+        description: Commercial plan.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['starter', 'growth', 'enterprise']
+
+  - name: stg_product__ai_models
+    description: AI model catalog. One row per model.
+    columns:
+      - name: ai_model_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_product__inference_jobs
+    description: Inference jobs without duplicates. One row per job.
+    columns:
+      - name: job_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: job_status
+        description: Final status of the job in lower case.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['success', 'error', 'timeout']
+
+  - name: stg_product__job_feedback
+    description: Ratings left by users. One row per rating.
+    columns:
+      - name: feedback_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: rating
+        description: Stars from 1 (bad) to 5 (excellent).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
