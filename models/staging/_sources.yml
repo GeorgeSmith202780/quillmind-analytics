@@ -1,0 +1,40 @@
+sources:
+  - name: crm
+    description: Customer relationship system.
+    database: QUILLMIND_RAW
+    schema: CRM
+    tables:
+      - name: customers
+        description: One row per customer company.
+        columns:
+          - name: customer_id
+            data_tests:
+              - unique
+              - not_null
+
+  - name: billing
+    description: Billing system.
+    database: QUILLMIND_RAW
+    schema: BILLING
+    tables:
+      - name: subscriptions
+        description: One row per subscription period.
+
+  - name: product
+    description: Events produced by the AI platform.
+    database: QUILLMIND_RAW
+    schema: PRODUCT
+    tables:
+      - name: ai_models
+        description: Catalog of AI models with price and cost per million tokens.
+
+      - name: inference_jobs
+        description: One row per inference job. Contains duplicated deliveries.
+        config:
+          loaded_at_field: _loaded_at
+          freshness:
+            warn_after: {count: 3, period: day}
+            error_after: {count: 30, period: day}
+
+      - name: job_feedback
+        description: Star rating (1 to 5) given by users to some jobs.

@@ -1,0 +1,9 @@
+seeds:
+  - name: country_regions
+    description: Lookup that maps each ISO country code to a name and a sales region.
+    columns:
+      - name: country_code
+        description: Two-letter ISO country code.
+        data_tests:
+          - unique
+          - not_null
