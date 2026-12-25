@@ -1,0 +1,23 @@
+models:
+  - name: dim_ai_models
+    description: AI model dimension. One row per model that QuillMind sells.
+    semantic_model:
+      enabled: true
+      name: ai_models
+    columns:
+      - name: ai_model_id
+        description: Primary key.
+        entity:
+          type: primary
+          name: ai_model
+        data_tests:
+          - unique
+          - not_null
+      - name: model_name
+        description: Commercial name of the model.
+        dimension:
+          type: categorical
+      - name: model_family
+        description: "Type of model: text, code, vision or embed."
+        dimension:
+          type: categorical

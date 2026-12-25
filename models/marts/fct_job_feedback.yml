@@ -1,0 +1,47 @@
+models:
+  - name: fct_job_feedback
+    description: Fact table of user ratings. One row per rating.
+
+    semantic_model:
+      enabled: true
+      name: job_feedback
+    agg_time_dimension: feedback_date
+
+    columns:
+      - name: feedback_id
+        description: Primary key.
+        entity:
+          type: primary
+          name: feedback
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Customer that sent the rated job.
+        entity:
+          type: foreign
+          name: customer
+      - name: ai_model_id
+        description: AI model that ran the rated job.
+        entity:
+          type: foreign
+          name: ai_model
+      - name: feedback_date
+        description: Day on which the rating was given.
+        granularity: day
+        dimension:
+          type: time
+
+    metrics:
+      - name: average_rating
+        label: Average rating
+        description: Average stars, from 1 to 5.
+        type: simple
+        agg: average
+        expr: rating
+      - name: ratings
+        label: Ratings
+        description: Number of ratings received.
+        type: simple
+        agg: count
+        expr: feedback_id
