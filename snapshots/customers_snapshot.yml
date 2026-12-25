@@ -1,0 +1,9 @@
+snapshots:
+  - name: customers_snapshot
+    description: History of every change in the customer record (SCD type 2).
+    relation: ref('stg_crm__customers')
+    config:
+      schema: snapshots
+      unique_key: customer_id
+      strategy: timestamp
+      updated_at: updated_at
