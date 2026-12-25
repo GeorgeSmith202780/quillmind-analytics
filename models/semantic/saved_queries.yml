@@ -1,0 +1,15 @@
+saved_queries:
+  - name: monthly_executive_kpis
+    label: Monthly executive KPIs
+    description: The numbers the management team reviews every month, by region.
+    query_params:
+      metrics:
+        - total_revenue
+        - gross_margin_pct
+        - active_customers
+        - mrr
+      group_by:
+        - "TimeDimension('metric_time', 'month')"
+        - "Dimension('customer__region')"
+      where:
+        - "{{ TimeDimension('metric_time', 'month') }} >= '2025-01-01'"

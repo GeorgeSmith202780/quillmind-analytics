@@ -1,0 +1,42 @@
+models:
+  - name: dim_customers
+    description: Customer dimension. One row per customer.
+    semantic_model:
+      enabled: true
+      name: customers
+    columns:
+      - name: customer_id
+        description: Primary key.
+        entity:
+          type: primary
+          name: customer
+        data_tests:
+          - unique
+          - not_null
+      - name: company_name
+        description: Company name without extra spaces.
+        dimension:
+          type: categorical
+      - name: industry
+        description: Industry of the customer.
+        dimension:
+          type: categorical
+      - name: segment
+        description: "Company size: startup, mid_market or enterprise."
+        dimension:
+          type: categorical
+      - name: country_name
+        description: Country of the customer.
+        dimension:
+          type: categorical
+      - name: region
+        description: Sales region, taken from the country_regions seed.
+        dimension:
+          type: categorical
+        data_tests:
+          - not_null
+      - name: signup_date
+        description: Date on which the customer opened the account.
+        granularity: day
+        dimension:
+          type: time

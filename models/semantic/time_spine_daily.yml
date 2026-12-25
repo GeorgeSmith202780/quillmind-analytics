@@ -1,0 +1,12 @@
+models:
+  - name: time_spine_daily
+    description: Calendar with one row per day, used by MetricFlow for time logic.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        description: Calendar day.
+        granularity: day
+        data_tests:
+          - unique
+          - not_null

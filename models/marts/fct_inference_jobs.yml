@@ -1,0 +1,104 @@
+models:
+  - name: fct_inference_jobs
+    description: Fact table of AI usage. One row per inference job.
+
+    # ---- Semantic model ----
+    semantic_model:
+      enabled: true
+      name: inference_jobs
+    agg_time_dimension: job_date
+
+    columns:
+      # Entities: the keys MetricFlow uses to join
+      - name: job_id
+        description: Primary key.
+        entity:
+          type: primary
+          name: job
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Customer that sent the job.
+        entity:
+          type: foreign
+          name: customer
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: ai_model_id
+        description: AI model that ran the job.
+        entity:
+          type: foreign
+          name: ai_model
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_ai_models')
+                field: ai_model_id
+
+      # Dimensions: the ways to slice the metrics
+      - name: job_date
+        description: Day on which the job was created.
+        granularity: day
+        dimension:
+          type: time
+      - name: channel
+        description: "How the job arrived: api, web_app or partner."
+        dimension:
+          type: categorical
+      - name: job_status
+        description: "Final status: success, error or timeout."
+        dimension:
+          type: categorical
+
+    # ---- Simple metrics: one aggregation over one column ----
+    metrics:
+      - name: jobs
+        label: Jobs
+        description: Number of inference jobs, successful or not.
+        type: simple
+        agg: count
+        expr: job_id
+      - name: failed_jobs
+        label: Failed jobs
+        description: Jobs that ended in error or timeout.
+        type: simple
+        agg: count
+        expr: job_id
+        filter: "{{ Dimension('job__job_status') }} <> 'success'"
+        fill_nulls_with: 0
+      - name: total_tokens
+        label: Tokens
+        description: Input plus output tokens processed.
+        type: simple
+        agg: sum
+        expr: total_tokens
+      - name: usage_revenue
+        label: Usage revenue (USD)
+        description: Amount billed for successful jobs.
+        type: simple
+        agg: sum
+        expr: usage_revenue_usd
+      - name: compute_cost
+        label: Compute cost (USD)
+        description: Cost of running every job, also the failed ones.
+        type: simple
+        agg: sum
+        expr: compute_cost_usd
+      - name: active_customers
+        label: Active customers
+        description: Distinct customers that sent at least one job.
+        type: simple
+        agg: count_distinct
+        expr: customer_id
+      - name: p95_latency_ms
+        label: Latency P95 (ms)
+        description: 95 percent of the jobs finish in this time or less.
+        type: simple
+        agg: percentile
+        expr: latency_ms
+        percentile: 0.95
+        percentile_type: discrete

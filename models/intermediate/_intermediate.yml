@@ -1,0 +1,46 @@
+models:
+  - name: int_inference_jobs_priced
+    description: Each job with the revenue it earns and the compute cost it causes.
+    columns:
+      - name: job_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+      - name: usage_revenue_usd
+        description: Amount billed to the customer. Zero when the job failed.
+        data_tests:
+          - not_negative
+      - name: compute_cost_usd
+        description: Cost of running the job, also when it failed.
+        data_tests:
+          - not_negative
+
+unit_tests:
+  - name: test_failed_jobs_are_not_billed
+    description: A failed job earns nothing but still costs compute.
+    model: int_inference_jobs_priced
+    given:
+      - input: ref('stg_product__inference_jobs')
+        rows:
+          - job_id: 1
+            ai_model_id: 9
+            job_status: success
+            input_tokens: 1000000
+            output_tokens: 1000000
+          - job_id: 2
+            ai_model_id: 9
+            job_status: error
+            input_tokens: 1000000
+            output_tokens: 0
+      - input: ref('stg_product__ai_models')
+        rows:
+          - ai_model_id: 9
+            input_price_per_m: 3
+            output_price_per_m: 12
+            input_cost_per_m: 1
+            output_cost_per_m: 4
+    expect:
+      rows:
+        - {job_id: 1, usage_revenue_usd: 15, compute_cost_usd: 5}
+        - {job_id: 2, usage_revenue_usd: 0, compute_cost_usd: 1}

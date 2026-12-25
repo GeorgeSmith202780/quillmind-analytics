@@ -1,0 +1,55 @@
+models:
+  - name: fct_mrr_monthly
+    description: Monthly recurring revenue. One row per customer and month end.
+
+    semantic_model:
+      enabled: true
+      name: mrr_monthly
+    agg_time_dimension: month_end_date
+
+    columns:
+      - name: customer_month_id
+        description: Primary key, customer and month.
+        entity:
+          type: primary
+          name: customer_month
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Customer that pays the subscription.
+        entity:
+          type: foreign
+          name: customer
+      - name: month_end_date
+        description: Last day of the month.
+        granularity: day
+        dimension:
+          type: time
+      - name: plan_code
+        description: Plan active on the last day of the month.
+        dimension:
+          type: categorical
+
+    metrics:
+      - name: mrr
+        label: MRR (USD)
+        description: Recurring revenue at the end of the period. Not additive over time.
+        type: simple
+        agg: sum
+        expr: mrr_usd
+        non_additive_dimension:
+          name: month_end_date
+          window_agg: max
+      - name: subscription_revenue
+        label: Subscription revenue (USD)
+        description: Sum of the monthly charges. Additive over time.
+        type: simple
+        agg: sum
+        expr: mrr_usd
+      - name: paying_customers
+        label: Paying customers
+        description: Distinct customers with an active plan in the period.
+        type: simple
+        agg: count_distinct
+        expr: customer_id
