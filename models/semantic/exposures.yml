@@ -1,0 +1,14 @@
+exposures:
+  - name: executive_dashboard
+    label: Executive dashboard
+    type: dashboard
+    maturity: medium
+    description: Monthly review of revenue, margin and AI model quality.
+    owner:
+      name: Data and Analytics team
+      email: data@example.com
+    depends_on:
+      - ref('fct_inference_jobs')
+      - ref('fct_mrr_monthly')
+      - ref('dim_customers')
+      - ref('dim_ai_models')

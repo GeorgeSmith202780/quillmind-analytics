@@ -1,0 +1,66 @@
+metrics:
+  # ---- Ratio: one metric divided by another ----
+  - name: error_rate
+    label: Error rate
+    description: Share of the jobs that failed.
+    type: ratio
+    numerator: failed_jobs
+    denominator: jobs
+
+  # ---- Derived: a formula over other metrics ----
+  - name: gross_profit
+    label: Gross profit on usage (USD)
+    description: Usage revenue minus compute cost.
+    type: derived
+    expr: usage_revenue - compute_cost
+    input_metrics:
+      - name: usage_revenue
+      - name: compute_cost
+
+  - name: gross_margin_pct
+    label: Gross margin on usage
+    description: Gross profit divided by usage revenue.
+    type: derived
+    expr: (usage_revenue - compute_cost) / nullif(usage_revenue, 0)
+    input_metrics:
+      - name: usage_revenue
+      - name: compute_cost
+
+  # ---- Derived with offset: compare with a previous period ----
+  - name: usage_revenue_mom_growth
+    label: Usage revenue growth, month over month
+    description: Change against the previous month. Query it by month.
+    type: derived
+    expr: (current_revenue - previous_revenue) / nullif(previous_revenue, 0)
+    input_metrics:
+      - name: usage_revenue
+        alias: current_revenue
+      - name: usage_revenue
+        alias: previous_revenue
+        offset_window: 1 month
+
+  # ---- Cumulative: accumulate over time ----
+  - name: usage_revenue_trailing_30d
+    label: Usage revenue, last 30 days (USD)
+    description: Rolling sum of the last 30 days.
+    type: cumulative
+    input_metric: usage_revenue
+    window: 30 days
+
+  - name: usage_revenue_ytd
+    label: Usage revenue, year to date (USD)
+    description: Running total that restarts every January.
+    type: cumulative
+    input_metric: usage_revenue
+    grain_to_date: year
+    period_agg: last
+
+  # ---- Cross-model: combine metrics that live in different facts ----
+  - name: total_revenue
+    label: Total revenue (USD)
+    description: Subscription revenue plus usage revenue.
+    type: derived
+    expr: coalesce(subscription_revenue, 0) + coalesce(usage_revenue, 0)
+    input_metrics:
+      - name: subscription_revenue
+      - name: usage_revenue
